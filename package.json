@@ -1,6 +1,6 @@
 {
   "name": "grantly",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Tiny, fully-typed roles & permissions for Node.js: inheritance, wildcards, ownership rules, multi-tenant. Zero dependencies.",
   "keywords": [
     "rbac",
