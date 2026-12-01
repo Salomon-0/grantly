@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "emitDecoratorMetadata": false, "noEmit": false },
+  "include": ["src"]
+}
