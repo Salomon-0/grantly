@@ -117,7 +117,7 @@
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "changeset": "changeset",
-    "release": "npm run build && changeset publish",
+    "release": "npm run build && node scripts/publish.mjs",
     "prepublishOnly": "npm run lint && npm run build && npm run typecheck && npm test && npm run size",
     "example:basic": "npm run build && tsx --tsconfig examples/tsconfig.json examples/basic.ts",
     "example:express": "npm run build && tsx --tsconfig examples/tsconfig.json examples/express.ts",
