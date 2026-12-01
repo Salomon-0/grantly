@@ -1,0 +1,38 @@
+:root {
+  --vp-c-brand-1: #4f46e5;
+  --vp-c-brand-2: #6366f1;
+  --vp-c-brand-3: #4338ca;
+  --vp-c-brand-soft: rgba(99, 102, 241, 0.14);
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #4f46e5, #06b6d4);
+}
+.dark {
+  --vp-c-brand-1: #818cf8;
+  --vp-c-brand-2: #6366f1;
+  --vp-c-brand-3: #4f46e5;
+}
+
+/* Landing page: install line + code sample, in the spirit of a minimal library site */
+.home-install {
+  display: flex;
+  justify-content: center;
+  margin: 8px auto 0;
+  padding: 0 24px;
+}
+.home-install code {
+  font-size: 1rem;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+}
+.home-code {
+  max-width: 820px;
+  margin: 32px auto 8px;
+  padding: 0 24px;
+}
+.home-code h2 {
+  border: 0;
+  margin: 0 0 12px;
+  text-align: center;
+}
