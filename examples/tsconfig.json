@@ -1,5 +1,19 @@
 {
   "extends": "../tsconfig.json",
-  "compilerOptions": { "noEmit": true, "module": "ESNext", "target": "ES2022" },
-  "include": ["."]
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "ESNext",
+    "target": "ES2022",
+    "paths": {
+      "grantly": [
+        "../src/index.ts"
+      ],
+      "grantly/*": [
+        "../src/*.ts"
+      ]
+    }
+  },
+  "include": [
+    "."
+  ]
 }

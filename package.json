@@ -118,7 +118,7 @@
     "docs:build": "vitepress build docs",
     "changeset": "changeset",
     "release": "npm run build && changeset publish",
-    "prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run build && npm run size",
+    "prepublishOnly": "npm run lint && npm run build && npm run typecheck && npm test && npm run size",
     "example:basic": "npm run build && tsx --tsconfig examples/tsconfig.json examples/basic.ts",
     "example:express": "npm run build && tsx --tsconfig examples/tsconfig.json examples/express.ts",
     "example:fastify": "npm run build && tsx --tsconfig examples/tsconfig.json examples/fastify.ts",
@@ -182,10 +182,5 @@
   "homepage": "https://salomon-0.github.io/grantly/",
   "bugs": {
     "url": "https://github.com/Salomon-0/grantly/issues"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
   }
 }
