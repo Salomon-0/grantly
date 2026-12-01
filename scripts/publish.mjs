@@ -2,11 +2,12 @@
 //
 // It is idempotent, so a failed or repeated run repairs whatever is missing:
 //   1. publishes to npm with provenance, unless this version is already on the registry;
-//   2. creates and pushes the git tag v<version> on the commit that introduced the version;
-//   3. creates the GitHub release, with the notes of that version taken from CHANGELOG.md.
+//   2. creates the GitHub release v<version>, with the notes of that version taken from CHANGELOG.md.
+//      The release API creates the git tag server-side, on the commit that introduced the version.
 //
-// It calls npm directly because `changeset publish` would use pnpm (the repo has a pnpm lockfile),
-// and it creates the tag and release itself instead of relying on changesets/action to detect them.
+// It calls npm directly because `changeset publish` would use pnpm (the repo has a pnpm lockfile).
+// The tag is NOT pushed with `git push`: GitHub refuses that for the workflow token whenever the
+// history contains workflow files ("refusing to allow a GitHub App to create or update workflow ...").
 //
 // Dry run (prints what it would do, writes nothing): GRANTLY_DRY_RUN=1 node scripts/publish.mjs
 import { execFileSync, execSync } from "node:child_process";
@@ -41,24 +42,19 @@ else {
   else execSync("npm publish --provenance --access public", { stdio: "inherit" });
 }
 
-// 2. git tag -----------------------------------------------------------------------------------
-if (read("git", ["ls-remote", "--tags", "origin", tag])) console.log(`Tag ${tag} already exists on origin.`);
+// 2. GitHub release (creates the tag v<version> on the commit that introduced the version) ------
+if (ok(() => read("gh", ["release", "view", tag]))) console.log(`GitHub release ${tag} already exists.`);
 else {
   // The commit where "version" first became this value (needs a full clone: fetch-depth 0).
-  const first = read("git", ["log", "--reverse", "--format=%H", `-S"version": "${version}"`, "--", "package.json"]).split("\n")[0];
-  const commit = first || read("git", ["rev-parse", "HEAD"]);
-  act("git", ["tag", tag, commit]);
-  act("git", ["push", "origin", tag]);
-}
+  const log = read("git", ["log", "--reverse", "--format=%H", `-S"version": "${version}"`, "--", "package.json"]);
+  const commit = log.split("\n")[0] || read("git", ["rev-parse", "HEAD"]);
 
-// 3. GitHub release ----------------------------------------------------------------------------
-const hasRelease = ok(() => read("gh", ["release", "view", tag]));
-if (hasRelease) console.log(`GitHub release ${tag} already exists.`);
-else {
   const changelog = existsSync("CHANGELOG.md") ? readFileSync("CHANGELOG.md", "utf8") : "";
   const section = changelog.split(/^## /m).find((s) => s.startsWith(`${version}\n`));
   const notes = section ? section.slice(version.length).trim() : `Release ${tag}`;
   const file = join(mkdtempSync(join(tmpdir(), "grantly-")), "notes.md");
-  writeFileSync(file, notes + "\n");
-  act("gh", ["release", "create", tag, "--title", tag, "--notes-file", file, "--verify-tag"]);
+  writeFileSync(file, `${notes}\n`);
+
+  // --target is ignored if the tag already exists.
+  act("gh", ["release", "create", tag, "--target", commit, "--title", tag, "--notes-file", file]);
 }
