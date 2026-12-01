@@ -3,7 +3,7 @@
 // It is idempotent, so a failed or repeated run repairs whatever is missing:
 //   1. publishes to npm with provenance, unless this version is already on the registry;
 //   2. creates the GitHub release v<version>, with the notes of that version taken from CHANGELOG.md.
-//      The release API creates the git tag server-side, on the commit that introduced the version.
+//      The release API creates the git tag server-side, on the commit being released (HEAD).
 //
 // It calls npm directly because `changeset publish` would use pnpm (the repo has a pnpm lockfile).
 // The tag is NOT pushed with `git push`: GitHub refuses that for the workflow token whenever the
@@ -42,12 +42,13 @@ else {
   else execSync("npm publish --provenance --access public", { stdio: "inherit" });
 }
 
-// 2. GitHub release (creates the tag v<version> on the commit that introduced the version) ------
+// 2. GitHub release (creates the tag v<version> on HEAD) ----------------------------------------
 if (ok(() => read("gh", ["release", "view", tag]))) console.log(`GitHub release ${tag} already exists.`);
 else {
-  // The commit where "version" first became this value (needs a full clone: fetch-depth 0).
-  const log = read("git", ["log", "--reverse", "--format=%H", `-S"version": "${version}"`, "--", "package.json"]);
-  const commit = log.split("\n")[0] || read("git", ["rev-parse", "HEAD"]);
+  // Tag the commit being released: the one this workflow checked out. GitHub refuses to create a tag
+  // from the workflow token when the target commit's workflow files differ from the default branch's,
+  // which is what happens when tagging an older commit.
+  const commit = read("git", ["rev-parse", "HEAD"]);
 
   const changelog = existsSync("CHANGELOG.md") ? readFileSync("CHANGELOG.md", "utf8") : "";
   const section = changelog.split(/^## /m).find((s) => s.startsWith(`${version}\n`));
